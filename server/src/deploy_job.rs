@@ -33,8 +33,9 @@ pub trait UiSink: Send + Sync {
 
 /// 本次部署专用的原始输出文件。
 ///
-/// 每次部署覆盖上一份 `deploy-output.log`，避免高频部署不断积累文件。每次写入都会刷新，
-/// 因而用户可以在部署尚未结束时通过界面链接查看当前内容。
+/// 每次部署覆盖上一份 `output-deploy.log`，避免高频部署不断积累文件。文件名不能以 `deploy`
+/// 开头，否则 `ComponentLogger` 会按前缀把它当作旧日志删除。每次写入都会刷新，因而用户可以在
+/// 部署尚未结束时通过界面链接查看当前内容。
 struct OutputLog {
     path: PathBuf,
     writer: BufWriter<std::fs::File>,
@@ -44,7 +45,7 @@ impl OutputLog {
     fn create() -> Result<Self, String> {
         let paths = weasel_common::process::RuntimePaths::discover().map_err(|e| e.to_string())?;
         paths.ensure().map_err(|e| e.to_string())?;
-        let path = paths.logs.join("deploy-output.log");
+        let path = paths.logs.join("output-deploy.log");
         let file = OpenOptions::new()
             .create(true)
             .truncate(true)
